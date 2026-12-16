@@ -4,7 +4,7 @@ A chat assistant that answers tutors' questions using a medical school's Tutor H
 
 I built this at work to solve a simple problem. The handbook is long, written by many chapter authors, and revised twice a year. Tutors are busy clinicians who teach part-time, and most of their questions are already answered somewhere in the handbook. They just can't find the right page quickly. The assistant finds the relevant sections, answers in plain language, and cites the chapter it used.
 
-> Note: This repo documents the design and shows screenshots. The workflow files are not included because they connect to internal systems. Names, links and contact details have been left out.
+> Note: The workflow files are included, but credentials, IDs, links and the school's name have been replaced with placeholders. See [Using the workflow files](#using-the-workflow-files).
 
 ## Contents
 
@@ -16,6 +16,7 @@ I built this at work to solve a simple problem. The handbook is long, written by
 - [3. Reference Lookup (sub-workflow)](#3-reference-lookup-sub-workflow)
 - [Design decisions](#design-decisions)
 - [What I would improve next](#what-i-would-improve-next)
+- [Using the workflow files](#using-the-workflow-files)
 - [Tools used](#tools-used)
 
 ## What it does
@@ -125,6 +126,24 @@ Keeping this in its own workflow means the lookup logic is in one place. It can 
 - Replace the in-memory vector store with a managed search service, so the index survives restarts
 - Track returning users (without making anyone log in) to see whether the assistant is being used
 - Speed up replies further. The longest step is still the model call.
+
+## Using the workflow files
+
+| File | Workflow |
+| --- | --- |
+| `ai-tutor-handbook.json` | AI Tutor Handbook (main workflow) |
+| `sharepoint-data-table-sync.json` | SharePoint to Data Tables Sync |
+| `reference-lookup.json` | Reference Lookup (sub-workflow) |
+
+To try them, import each file into n8n (Workflows → Import from File). Then fill in the placeholders:
+
+- **Credentials** (`YOUR_..._CREDENTIAL_ID`): select your own OpenAI, SharePoint and Excel credentials on each node.
+- **SharePoint** (`YOUR_TENANT`, `YOUR_SITE_ID`, `YOUR_FOLDER_ID`, `YOUR_WORKBOOK_ID`, `YOUR_LOG_WORKBOOK_ID`): point these to your own site, folder and Excel files.
+- **Data tables** (`YOUR_..._TABLE_ID`): create the tables in n8n and select them on each data table node.
+- **Sub-workflow** (`YOUR_REFERENCE_LOOKUP_WORKFLOW_ID`): select the imported Reference Lookup workflow on the agent's tool node.
+- **Agent prompt** (`[SCHOOL NAME]`): replace with your organisation's name.
+
+Import Reference Lookup first, so it's there to select when you set up the main workflow.
 
 ## Tools used
 
