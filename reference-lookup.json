@@ -25,10 +25,9 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "DOwqJJG03Tz4hGcn",
+          "value": "YOUR_CONFIDENTIAL_INDEX_TABLE_ID",
           "mode": "list",
-          "cachedResultName": "confidential_index",
-          "cachedResultUrl": "/projects/fQ0ILBynFInPe9Ll/datatables/DOwqJJG03Tz4hGcn"
+          "cachedResultName": "confidential_index"
         },
         "returnAll": true
       },
@@ -48,10 +47,9 @@
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "kLWgi5UjZEucmSvA",
+          "value": "YOUR_DEPARTMENTS_TABLE_ID",
           "mode": "list",
-          "cachedResultName": "departments",
-          "cachedResultUrl": "/projects/fQ0ILBynFInPe9Ll/datatables/kLWgi5UjZEucmSvA"
+          "cachedResultName": "departments"
         },
         "returnAll": true
       },
@@ -116,17 +114,17 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "66ebb524-18e2-4b6a-979d-67213cce75a9",
+  "versionId": "YOUR_VERSION_ID",
   "meta": {
-    "instanceId": "54b3fc0b89ebb5a8eda839a4141a3886a669482e2ff64cecc2b490c0afdca8c2"
+    "instanceId": "YOUR_INSTANCE_ID"
   },
   "nodeGroups": [],
-  "id": "HwDuZTj4kGMWPTEL",
+  "id": "YOUR_WORKFLOW_ID",
   "tags": []
 }
