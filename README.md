@@ -2,7 +2,7 @@
 
 A chat assistant that answers tutors' questions using a medical school's Tutor Handbook. It is built entirely in n8n and runs on three workflows that work together.
 
-I built this at work to solve a simple problem. The handbook is long, written by many chapter authors, and revised twice a year. Tutors are busy clinicians who teach part-time, and most of their questions are already answered somewhere in the handbook. They just can't find the right page quickly. The assistant finds the relevant sections, answers in plain language, and cites the chapter it used.
+I built this at work to solve a simple problem. The handbook is long, written by many chapter authors, and revised twice a year. Tutors are busy clinicians who teach part-time, and most of their questions are already answered somewhere in the handbook. They just can't find the right page quickly. The assistant finds the relevant sections, answers in plain language, and cites the chapter it [used](#using-the-workflow-files).
 
 > Note: The workflow files are included, but credentials, IDs, links and the school's name have been replaced with placeholders. See [Using the workflow files](#using-the-workflow-files).
 
