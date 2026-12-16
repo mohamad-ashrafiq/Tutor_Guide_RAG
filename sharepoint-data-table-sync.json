@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "url": "=https://graph.microsoft.com/v1.0/sites/nusu.sharepoint.com,de5196fc-a85b-4f97-8993-bb8cd03a2ad1,e4c120db-b8b7-46e3-be2b-87f9ef4f2ec4/drive/items/01MTSPXCBIHWWXMP5XPVFYZIO3XHHURHDT/workbook/worksheets/Index/usedRange?$select=values",
+        "url": "=https://graph.microsoft.com/v1.0/sites/YOUR_SITE_ID/drive/items/YOUR_WORKBOOK_ID/workbook/worksheets/Index/usedRange?$select=values",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "microsoftExcelOAuth2Api",
         "options": {}
@@ -29,14 +29,14 @@
       "name": "Read Index (Excel)",
       "credentials": {
         "microsoftExcelOAuth2Api": {
-          "id": "D2gissN9DhxXAShw",
-          "name": "Microsoft Excel account 87"
+          "id": "YOUR_EXCEL_CREDENTIAL_ID",
+          "name": "Microsoft Excel account"
         }
       }
     },
     {
       "parameters": {
-        "url": "=https://graph.microsoft.com/v1.0/sites/nusu.sharepoint.com,de5196fc-a85b-4f97-8993-bb8cd03a2ad1,e4c120db-b8b7-46e3-be2b-87f9ef4f2ec4/drive/items/01MTSPXCCL54O5F6BZ3ZBLKT35TOPDXGZF/workbook/worksheets/Departments/usedRange?$select=values",
+        "url": "=https://graph.microsoft.com/v1.0/sites/YOUR_SITE_ID/drive/items/YOUR_WORKBOOK_ID/workbook/worksheets/Departments/usedRange?$select=values",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "microsoftExcelOAuth2Api",
         "options": {}
@@ -51,8 +51,8 @@
       "name": "Read Departments (Excel)",
       "credentials": {
         "microsoftExcelOAuth2Api": {
-          "id": "D2gissN9DhxXAShw",
-          "name": "Microsoft Excel account 87"
+          "id": "YOUR_EXCEL_CREDENTIAL_ID",
+          "name": "Microsoft Excel account"
         }
       }
     },
@@ -74,10 +74,9 @@
         "operation": "deleteRows",
         "dataTableId": {
           "__rl": true,
-          "value": "DOwqJJG03Tz4hGcn",
+          "value": "YOUR_CONFIDENTIAL_INDEX_TABLE_ID",
           "mode": "list",
-          "cachedResultName": "confidential_index",
-          "cachedResultUrl": "/projects/fQ0ILBynFInPe9Ll/datatables/DOwqJJG03Tz4hGcn"
+          "cachedResultName": "confidential_index"
         },
         "filters": {
           "conditions": [
@@ -117,10 +116,9 @@
       "parameters": {
         "dataTableId": {
           "__rl": true,
-          "value": "DOwqJJG03Tz4hGcn",
+          "value": "YOUR_CONFIDENTIAL_INDEX_TABLE_ID",
           "mode": "list",
-          "cachedResultName": "confidential_index",
-          "cachedResultUrl": "/projects/fQ0ILBynFInPe9Ll/datatables/DOwqJJG03Tz4hGcn"
+          "cachedResultName": "confidential_index"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -225,10 +223,9 @@
         "operation": "deleteRows",
         "dataTableId": {
           "__rl": true,
-          "value": "kLWgi5UjZEucmSvA",
+          "value": "YOUR_DEPARTMENTS_TABLE_ID",
           "mode": "list",
-          "cachedResultName": "departments",
-          "cachedResultUrl": "/projects/fQ0ILBynFInPe9Ll/datatables/kLWgi5UjZEucmSvA"
+          "cachedResultName": "departments"
         },
         "filters": {
           "conditions": [
@@ -268,10 +265,9 @@
       "parameters": {
         "dataTableId": {
           "__rl": true,
-          "value": "kLWgi5UjZEucmSvA",
+          "value": "YOUR_DEPARTMENTS_TABLE_ID",
           "mode": "list",
-          "cachedResultName": "departments",
-          "cachedResultUrl": "/projects/fQ0ILBynFInPe9Ll/datatables/kLWgi5UjZEucmSvA"
+          "cachedResultName": "departments"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -457,17 +453,17 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "3dc9eedc-ca9c-400e-8d65-2c28a04576d6",
+  "versionId": "YOUR_VERSION_ID",
   "meta": {
-    "instanceId": "54b3fc0b89ebb5a8eda839a4141a3886a669482e2ff64cecc2b490c0afdca8c2"
+    "instanceId": "YOUR_INSTANCE_ID"
   },
   "nodeGroups": [],
-  "id": "TMJjt2C5sHD0Roj9",
+  "id": "YOUR_WORKFLOW_ID",
   "tags": []
 }
