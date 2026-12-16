@@ -2,30 +2,32 @@
 
 A chat assistant that answers tutors' questions using a medical school's Tutor Handbook. It is built entirely in n8n and runs on three workflows that work together.
 
-I built this at work to solve a simple problem. The handbook is long, written by many chapter authors, and revised twice a year. Tutors are busy clinicians who teach part-time, and most of their questions are already answered somewhere in the handbook. They just can't find the right page quickly. The assistant finds the relevant sections, answers in plain language, and cites the chapter it used.
+Users include [SCHOOL NAME] faculty, university staff, and external educators (doctors and medical practitioners from hospitals, polyclinics and other institutions)
 
-> Note: The workflow files are included, but credentials, IDs, links and the school's name have been replaced with placeholders. See [Using the workflow files](#using-the-workflow-files).
+The AI agent was built to solve a simple but consistent problem. The Tutor Handbook is long, written by many departments, and revised twice a year. Tutors include faculty and university staff, and busy clinicians, doctors, and medical practitioners from hospitals, polyclinics, and other institutions. Most of the time, their questions are already answered somewhere in the Tutor Handbook. However, they can't find the right page quickly. The AI agent assist with finding the relevant section, answers in plain language, and cites the chapter it used.
+
+> Note: The workflow files are included, but credentials, IDs, links and the school's name have been replaced with placeholders. See [Using The Workflow Files](#using-the-workflow-files) section.
 
 ## Contents
 
-- [What it does](#what-it-does)
+- [What The Agent Does](#what-the-agent-does)
 - [Demo](#demo)
-- [How the three workflows fit together](#how-the-three-workflows-fit-together)
-- [1. AI Tutor Handbook (main workflow)](#1-ai-tutor-handbook-main-workflow)
-- [2. SharePoint to Data Tables Sync](#2-sharepoint-to-data-tables-sync)
-- [3. Reference Lookup (sub-workflow)](#3-reference-lookup-sub-workflow)
+- [How The Three Workflows Fit together](#how-the-three-workflows-fit-together)
+  - [1. AI Tutor Handbook (main workflow)](#1-ai-tutor-handbook-main-workflow)
+  - [2. SharePoint to Data Tables Sync](#2-sharepoint-to-data-tables-sync)
+  - [3. Reference Lookup (sub-workflow)](#3-reference-lookup-sub-workflow)
 - [Design decisions](#design-decisions)
 - [What I would improve next](#what-i-would-improve-next)
 - [Using the workflow files](#using-the-workflow-files)
 - [Tools used](#tools-used)
 
-## What it does
+## What The Agent Does
 
-- Answers questions about teaching, assessment and tutor responsibilities using only approved handbook content
+- Answers questions about teaching, assessment and tutor responsibilities using only the approved Tutor Handbook content
 - Cites the chapter and excerpt behind each point, so tutors can check the source
 - Remembers earlier messages in the same chat session
-- Declines questions outside its scope instead of guessing
-- Points tutors to the right department (email or form) when the handbook can't help
+- Declines questions outside its scope to avoid misuse
+- Points tutors to the right department via email when the Tutor Handbook can't help
 - Logs every exchange so the team can spot common questions and improve the handbook
 
 ## Demo
