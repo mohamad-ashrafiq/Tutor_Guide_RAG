@@ -34,11 +34,11 @@ The AI agent was built to solve a simple but consistent problem. The Tutor Handb
 
 **Answering from the handbook, with citations**
 
-![Chat about giving feedback to students](images/chat-feedback.jpg)
+![Chat about giving feedback to students](images/chat-function.png)
 
-**A second example: encouraging participation in group discussions**
+**A second example: escalating to a human upon request or when the agent is unable to answer**
 
-![Chat about getting quieter students to participate](images/chat-participation.jpg)
+![Chat about getting quieter students to participate](images/human-escalation-1.png)
 
 On the right of each screenshot is the agent's raw output. Every reply ends with two tags, `STATUS` and `CATEGORY`. The workflow reads these to decide what happens next (see below). They are removed before the reply reaches the user.
 
