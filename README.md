@@ -1,20 +1,20 @@
 # Tutor Handbook Assistant (n8n RAG agent)
 
-A chat assistant that answers tutors' questions using a medical school's Tutor Handbook. It is built entirely in n8n and runs on three workflows that work together.
+A chat assistant that answers tutors' questions using a medical school's Tutor Handbook as a source of truth. It is built entirely in n8n and runs on three workflows that work together.
 
-The AI agent was built to solve a simple but consistent problem. The Tutor Handbook is long, written by many departments, and revised twice a year. The document is mainly used by tutors, which comprise of faculty and university staff, and busy clinicians, doctors, and medical practitioners from hospitals, polyclinics, and other institutions. Most of the time, their questions are already answered somewhere in the Tutor Handbook but may struggle to find the right page quickly. The AI agent assist with finding the relevant section, answers in plain language, and cites the chapter it used.
+The AI agent was built to solve a simple but recurring problem. The Tutor Handbook is long, written by many departments, and revised twice a year. The document is mainly used by tutors, which consist of faculty and university staff, and busy clinicians, doctors, and medical practitioners from hospitals, polyclinics, and other institutions. Most of the time, their questions are already answered somewhere in the Tutor Handbook but often struggle to find the right page quickly. The AI agent assist with finding the relevant section, answers in plain language, and cites the chapter it used.
 
-> Note: The workflow files are included as a json file, but credentials, IDs, links and the school's name has been replaced with placeholders or redacted, as a condition of sharing this project publicly. See [Using The Workflow Files](#using-the-workflow-files) section.
+> Note: The workflow files are included as a JSON file, but credentials, IDs, links and the school's name have been replaced with placeholders or redacted, as a condition of sharing this project publicly. See [Using The Workflow Files](#using-the-workflow-files) section.
 
 ## Contents
 
 - [1. What The Agent Does](#1-what-the-agent-does)
 - [2. Demo](#2-demo)
 - [3. Components of the AI Agent](#3-components-of-the-ai-agent)
-  - [a. AI Tutor Handbook (main workflow)](#a-ai-tutor-handbook-main-workflow)
+  - [a. AI Tutor Handbook (main workflow)](#a-ai-tutor-handbook)
   - [b. SharePoint to Data Tables Sync](#b-sharepoint-to-data-tables-sync)
   - [c. Reference Lookup (sub-workflow)](#c-reference-lookup)
-- [4. Design decisions](#4-design-decisions)
+- [4. Design Decisions](#4-design-decisions)
 - [5. What I would improve next](#5-what-i-would-improve-next)
 - [6. Using the workflow files](#6-using-the-workflow-files)
 - [7. Tools used](#7-tools-used)
@@ -40,7 +40,7 @@ On the right of the screenshot is the agent's raw output. Every reply ends with 
 
 ![human escalation](images/human-escalation-1.png)
 
-The link provided by the agent consists of a mailto link which will open the user's preferred Email Service Provider. The link will include the targeted department's email, subject, and a summary of the discussion. This way, the user does not need to re-type the discussion they had with the agent.
+The agent replies with an email link. Clicking it opens the user's own email app with the department's address, a subject line and a summary of the chat already filled in, so the user doesn't have to explain everything again.
 
 ![human_escalation](images/human-escalation-2.png)
 
@@ -72,7 +72,7 @@ This workflow has two separate parts.
 
 Only Word documents are loaded. Each chapter is its own file, so every chunk keeps the chapter name as its source. That is what makes the citations possible.
 
-#### Answering a message
+#### a. Answering a message
 
 ![Main Agent](images/main-workflow.png)
 
@@ -88,13 +88,13 @@ Only Word documents are loaded. Each chapter is its own file, so every chunk kee
 
 If the agent fails (for example, a timeout), the error branch sends a polite message (**Friendly Error Reply**) instead of leaving the user waiting with no answer.
 
-### b. SharePoint to Data Tables Sync
+#### b. SharePoint to Data Tables Sync
 
 ![SharePoint to Data Tables Sync workflow](images/sharepoint-sync.png)
 
 The agent needs two lists that change more often than the handbook:
 
-- **Confidential index**: Contains metadata and Sharepoint link of the restricted or confidential document. The link can be shared upon request or semantic match, but can only be accessible by users with the relevant permission using Microsoft's Entra ID.
+- **Confidential index**: Contains metadata and SharePoint link of the restricted or confidential document. The link can be shared upon request or semantic match, but can only be opened by users with the relevant permission using Microsoft's Entra ID.
 - **Departments**: Contains each department's email address, scope of duty, and trigger phrase.
 
 Both lists are maintained in Excel. This workflow copies them into n8n data tables, which allows for a faster data lookup timing as compared to calling on the HTTP request.
@@ -105,7 +105,7 @@ Both lists are maintained in Excel. This workflow copies them into n8n data tabl
 
 The rule for maintainers is simple: edit the Excel file, then run this workflow. Rows are never typed into the data tables directly.
 
-### c. Reference Lookup
+#### c. Reference Lookup
 
 ![Reference Lookup sub-workflow](images/reference-lookup.png)
 
@@ -115,7 +115,7 @@ The agent uses this when a question involves a restricted document (it gives the
 
 Keeping this in its own workflow means the lookup logic is in one place. It can be tested on its own without running a full chat.
 
-## 4. Design decisions
+## 4. Design Decisions
 
 **Searching before the agent, not as a tool.**
 The Tutor Handbook is searched first and the excerpts go straight into the prompt. The agent doesn't have to decide to search, which saves a round trip and makes replies faster.
@@ -132,16 +132,16 @@ Not every unanswered question needs an email to a department. The agent decides 
 **Easy to hand over.**
 The workflow is designed to ensure that someone less technical can maintain it. Everything that needs to change lives in Excel and Sharepoint, with a detailed SOP to guide them. Nothing needs to be edited inside n8n, except to manually execute a workflow.
 
-**No AI rewriting at load time.**
+**No AI Rewriting At Load Time.**
 Chapters are split and embedded as written. The model doesn't generate summaries or extra text during loading, so the source stays exactly what the authors wrote.
 
-## 5. What I would improve next
+## 5. What I Would Improve Next
 
 - Replace the in-memory vector store with a managed search service, so the index survives restarts
 - Track returning users (without making anyone log in) to see whether the assistant is being used
 - Speed up replies further. The longest step is still the model call.
 
-## 6. Using the workflow files
+## 6. Using the Workflow Files
 
 | File | Workflow |
 | --- | --- |
@@ -159,7 +159,7 @@ To try them, import each file into n8n (Workflows → Import from File). Then fi
 
 Import Reference Lookup first, so it's there to select when you set up the main workflow.
 
-## 7. Tools used
+## 7. Tools Used
 
 - n8n (self-hosted)
 - OpenAI chat and embedding models
