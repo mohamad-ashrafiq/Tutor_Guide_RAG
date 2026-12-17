@@ -56,11 +56,11 @@ The agent replies with an email link. Clicking it opens the user's own email app
 
 The handbook chapters and the reference lists are kept in SharePoint, because that is where the team already works. n8n reads from there, so nobody has to learn a new tool to keep the assistant up to date.
 
-### a. AI Tutor Handbook
+### a. AI Tutor Handbook (Main Workflow)
 
-This workflow has two separate parts.
+This workflow has two separate part. The first is to load the vector store, and the second is the main workflow.
 
-#### Loading the handbook
+#### Loading the Vector Store
 
 ![Load Vector](images/load-vector.png)
 
@@ -72,7 +72,7 @@ This workflow has two separate parts.
 
 Only Word documents are loaded. Each chapter is its own file, so every chunk keeps the chapter name as its source. That is what makes the citations possible.
 
-#### a. Answering a message
+#### Answering a Message
 
 ![Main Agent](images/main-workflow.png)
 
@@ -132,7 +132,7 @@ Not every unanswered question needs an email to a department. The agent decides 
 **Easy to hand over.**
 The workflow is designed to ensure that someone less technical can maintain it. Everything that needs to change lives in Excel and Sharepoint, with a detailed SOP to guide them. Nothing needs to be edited inside n8n, except to manually execute a workflow.
 
-**No AI Rewriting At Load Time.**
+**No AI rewriting at load time.**
 Chapters are split and embedded as written. The model doesn't generate summaries or extra text during loading, so the source stays exactly what the authors wrote.
 
 ## 5. What I Would Improve Next
