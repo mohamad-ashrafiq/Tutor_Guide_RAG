@@ -1,0 +1,130 @@
+{
+  "name": "Reference Lookup (sub-workflow)",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "query"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        352
+      ],
+      "id": "3bf20180-e2b7-4d3a-a080-e9a163000d12",
+      "name": "Reference Lookup Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CONFIDENTIAL_INDEX_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "confidential_index"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        352
+      ],
+      "id": "dd5d8a63-d2c3-4248-97cc-5b40124ae8fe",
+      "name": "Read Confidential Index",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_DEPARTMENTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "departments"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1632,
+        352
+      ],
+      "id": "8db8ae4f-786f-4bf2-a251-bc933bbb7708",
+      "name": "Read Departments",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reference Lookup: only return confidential documents whose Keywords match the question.\n// Documents that don't match are never shown to the AI, so it cannot guess a wrong link.\n\n// 1. The question the AI passed in (lowercase)\nconst query = String($('Reference Lookup Trigger').first().json.query || '').toLowerCase();\n\n// 2. Turn text into simple words: letters/numbers only, skip tiny words like \"a\" or \"to\",\n//    and treat \"students\" and \"student\" as the same word\nconst toWords = text => String(text || '').toLowerCase()\n  .split(/[^a-z0-9]+/)\n  .filter(w => w.length > 2)\n  .map(w => w.replace(/s$/, ''));\n\nconst queryWords = toWords(query);\n\n// 3. A keyword phrase matches only if ALL of its words appear in the question\n//    e.g. \"fitness to practise\" needs both \"fitness\" and \"practise\"\nconst phraseMatches = phrase => {\n  const words = toWords(phrase);\n  return words.length > 0 && words.every(w => queryWords.includes(w));\n};\n\n// 4. Keep only the confidential documents with at least one matching keyword phrase\nconst docs = $('Read Confidential Index').all()\n  .map(i => i.json)\n  .filter(r => r.DocID || r.Title) // ignore the empty placeholder item when the table is empty\n  .filter(r => String(r.Keywords || '').split(',').some(phraseMatches))\n  .map(r => ({ DocID: r.DocID, Title: r.Title, Description: r.Description, Keywords: r.Keywords, Access: r.Access, Link: r.Link, DeptIDs: r.DeptIDs }));\n\n// 5. The departments list stays complete: the agent needs all of it to choose who to email.\n//    emailAddress is left out on purpose: the AI never sees or types email addresses\nconst depts = $('Read Departments').all()\n  .map(i => i.json)\n  .filter(r => r.department)\n  .map(r => ({ department: r.department, description: r.description, triggerPhrase: r.triggerPhrase }));\n\nreturn [{ json: {\n  confidential_documents: docs,\n  note: docs.length\n    ? 'These confidential documents match the question.'\n    : 'No confidential document matches this question. Do not mention or link any confidential document.',\n  departments: depts\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        352
+      ],
+      "id": "b9350922-c188-4e19-ae34-3c37c8335192",
+      "name": "Format Lookup Data"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Reference Lookup Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Confidential Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Confidential Index": {
+      "main": [
+        [
+          {
+            "node": "Read Departments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Departments": {
+      "main": [
+        [
+          {
+            "node": "Format Lookup Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}

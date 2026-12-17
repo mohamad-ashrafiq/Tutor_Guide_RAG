@@ -1,0 +1,469 @@
+{
+  "name": "SharePoint to Data Tables Sync",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        176
+      ],
+      "id": "0d6f364a-dba2-479d-90ec-c60a6f90ce81",
+      "name": "Run sync now (manual)"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.microsoft.com/v1.0/sites/YOUR_SITE_ID/drive/items/YOUR_WORKBOOK_ID/workbook/worksheets/Index/usedRange?$select=values",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftExcelOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        176
+      ],
+      "id": "fb05cc1e-02f0-4b37-bcf4-d91243dd307a",
+      "name": "Read Index (Excel)",
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "YOUR_EXCEL_CREDENTIAL_ID",
+          "name": "Microsoft Excel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.microsoft.com/v1.0/sites/YOUR_SITE_ID/drive/items/YOUR_WORKBOOK_ID/workbook/worksheets/Departments/usedRange?$select=values",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "microsoftExcelOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        704,
+        176
+      ],
+      "id": "db34164d-70ab-4b25-afbd-0c733ed57a3e",
+      "name": "Read Departments (Excel)",
+      "credentials": {
+        "microsoftExcelOAuth2Api": {
+          "id": "YOUR_EXCEL_CREDENTIAL_ID",
+          "name": "Microsoft Excel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Safety check: make sure BOTH Excel sheets were read correctly before we change the n8n tables.\n// If anything looks wrong, stop here so the n8n tables are left exactly as they were.\nconst required = {\n  'Read Index (Excel)': [\"DocID\",\"Title\",\"Description\",\"Keywords\",\"Access\",\"Link\",\"DeptIDs\"],\n  'Read Departments (Excel)': [\"department\",\"emailAddress\",\"description\",\"triggerPhrase\"],\n};\nfor (const [node, cols] of Object.entries(required)) {\n  const values = $(node).first().json.values;\n  if (!Array.isArray(values) || !Array.isArray(values[0])) {\n    throw new Error(node + ': could not read the sheet. Sync stopped; n8n tables unchanged.');\n  }\n  const headers = values[0].map(h => String(h).trim());\n  const missing = cols.filter(c => !headers.includes(c));\n  if (missing.length) {\n    throw new Error(node + ': missing column(s) ' + missing.join(', ') + '. Sync stopped; n8n tables unchanged.');\n  }\n}\nreturn [{ json: { ok: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        176
+      ],
+      "id": "1e7f4008-d267-49f8-85b3-fadcf19f5709",
+      "name": "Check Sheets"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CONFIDENTIAL_INDEX_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "confidential_index"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "gt",
+              "keyValue": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        64
+      ],
+      "id": "57baf3e1-9d42-4ab5-97e3-22ff8142d45d",
+      "name": "Clear confidential_index",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the Excel sheet into one item per row, so each row can be inserted into the n8n table.\n// The first row of the sheet is the header row (column names).\nconst [headers, ...rows] = $('Read Index (Excel)').first().json.values;\nconst columns = [\"DocID\",\"Title\",\"Description\",\"Keywords\",\"Access\",\"Link\",\"DeptIDs\"];\n\nreturn rows\n  .filter(r => r.some(c => String(c).trim() !== ''))        // skip completely empty rows\n  .map(r => {\n    const row = {};\n    headers.forEach((h, i) => { row[String(h).trim()] = String(r[i] ?? '').trim(); });\n    return { json: Object.fromEntries(columns.map(c => [c, row[c] ?? ''])) };  // keep only the known columns\n  });"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        64
+      ],
+      "id": "44403875-3d87-4436-b92e-90c48dd3f52b",
+      "name": "Index Rows"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CONFIDENTIAL_INDEX_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "confidential_index"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "DocID": "={{ $json.DocID }}",
+            "Title": "={{ $json.Title }}",
+            "Description": "={{ $json.Description }}",
+            "Keywords": "={{ $json.Keywords }}",
+            "Access": "={{ $json.Access }}",
+            "Link": "={{ $json.Link }}",
+            "DeptIDs": "={{ $json.DeptIDs }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "DocID",
+              "displayName": "DocID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Keywords",
+              "displayName": "Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Access",
+              "displayName": "Access",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "DeptIDs",
+              "displayName": "DeptIDs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        64
+      ],
+      "id": "049e72be-e97e-4e7e-8b26-1f345a41fdb6",
+      "name": "Insert into confidential_index"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_DEPARTMENTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "departments"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "gt",
+              "keyValue": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        288
+      ],
+      "id": "27b8f76c-7ce6-4820-9723-e3508e2c59e2",
+      "name": "Clear departments",
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn the Excel sheet into one item per row, so each row can be inserted into the n8n table.\n// The first row of the sheet is the header row (column names).\nconst [headers, ...rows] = $('Read Departments (Excel)').first().json.values;\nconst columns = [\"department\",\"emailAddress\",\"description\",\"triggerPhrase\",\"formName\",\"formLink\"]; // formName and formLink are optional: left blank if the sheet does not have them\n\nreturn rows\n  .filter(r => r.some(c => String(c).trim() !== ''))        // skip completely empty rows\n  .map(r => {\n    const row = {};\n    headers.forEach((h, i) => { row[String(h).trim()] = String(r[i] ?? '').trim(); });\n    return { json: Object.fromEntries(columns.map(c => [c, row[c] ?? ''])) };  // keep only the known columns\n  });"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        288
+      ],
+      "id": "799079e7-7492-46d0-a157-8c5632b964b5",
+      "name": "Department Rows"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_DEPARTMENTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "departments"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "department": "={{ $json.department }}",
+            "emailAddress": "={{ $json.emailAddress }}",
+            "description": "={{ $json.description }}",
+            "triggerPhrase": "={{ $json.triggerPhrase }}",
+            "formName": "={{ $json.formName }}",
+            "formLink": "={{ $json.formLink }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "emailAddress",
+              "displayName": "emailAddress",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "triggerPhrase",
+              "displayName": "triggerPhrase",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "formName",
+              "displayName": "formName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "formLink",
+              "displayName": "formLink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        288
+      ],
+      "id": "ff959786-4007-4871-a6d3-638dcbedabb7",
+      "name": "Insert into departments"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run sync now (manual)": {
+      "main": [
+        [
+          {
+            "node": "Read Index (Excel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Index (Excel)": {
+      "main": [
+        [
+          {
+            "node": "Read Departments (Excel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Departments (Excel)": {
+      "main": [
+        [
+          {
+            "node": "Check Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Sheets": {
+      "main": [
+        [
+          {
+            "node": "Clear confidential_index",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Clear departments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear confidential_index": {
+      "main": [
+        [
+          {
+            "node": "Index Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert into confidential_index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear departments": {
+      "main": [
+        [
+          {
+            "node": "Department Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Department Rows": {
+      "main": [
+        [
+          {
+            "node": "Insert into departments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "YOUR_VERSION_ID",
+  "meta": {
+    "instanceId": "YOUR_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "id": "YOUR_WORKFLOW_ID",
+  "tags": []
+}
