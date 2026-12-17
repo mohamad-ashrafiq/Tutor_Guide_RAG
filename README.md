@@ -2,20 +2,18 @@
 
 A chat assistant that answers tutors' questions using a medical school's Tutor Handbook. It is built entirely in n8n and runs on three workflows that work together.
 
-Users include [SCHOOL NAME] faculty, university staff, and external educators (doctors and medical practitioners from hospitals, polyclinics and other institutions)
-
 The AI agent was built to solve a simple but consistent problem. The Tutor Handbook is long, written by many departments, and revised twice a year. Tutors include faculty and university staff, and busy clinicians, doctors, and medical practitioners from hospitals, polyclinics, and other institutions. Most of the time, their questions are already answered somewhere in the Tutor Handbook. However, they can't find the right page quickly. The AI agent assist with finding the relevant section, answers in plain language, and cites the chapter it used.
 
-> Note: The workflow files are included, but credentials, IDs, links and the school's name have been replaced with placeholders. See [Using The Workflow Files](#using-the-workflow-files) section.
+> Note: The workflow files are included as a json file, but credentials, IDs, links and the school's name has been replaced with placeholders or redacted, as a condition of sharing this project publicly. See [Using The Workflow Files](#using-the-workflow-files) section.
 
 ## Contents
 
 - [What The Agent Does](#what-the-agent-does)
 - [Demo](#demo)
-- [How The Three Workflows Fit together](#how-the-three-workflows-fit-together)
+- [Components of the AI Agent](#components-of-the-ai-agent)
   - [1. AI Tutor Handbook (main workflow)](#1-ai-tutor-handbook-main-workflow)
   - [2. SharePoint to Data Tables Sync](#2-sharepoint-to-data-tables-sync)
-  - [3. Reference Lookup (sub-workflow)](#3-reference-lookup-sub-workflow)
+  - [3. Reference Lookup (sub-workflow)](#3-reference-lookup)
 - [Design decisions](#design-decisions)
 - [What I would improve next](#what-i-would-improve-next)
 - [Using the workflow files](#using-the-workflow-files)
@@ -32,17 +30,23 @@ The AI agent was built to solve a simple but consistent problem. The Tutor Handb
 
 ## Demo
 
-**Answering from the handbook, with citations**
+**<ins>Example 1: Answering from the handbook, with citations</ins>**
 
-![Chat about giving feedback to students](images/chat-function.png)
+![basic chat function](images/chat-function.png)
 
-**A second example: escalating to a human upon request or when the agent is unable to answer**
+On the right of the screenshot is the agent's raw output. Every reply ends with two tags, `STATUS` and `CATEGORY`. The workflow reads these tags to decide what happens next, and are removed before the reply reaches the user.
 
-![Chat about getting quieter students to participate](images/human-escalation-1.png)
+**<ins>Example 2: Escalating to a human upon explicit request or when the agent is unable to answer</ins>**
 
-On the right of each screenshot is the agent's raw output. Every reply ends with two tags, `STATUS` and `CATEGORY`. The workflow reads these to decide what happens next (see below). They are removed before the reply reaches the user.
+![human escalation](images/human-escalation-1.png)
 
-## How the three workflows fit together
+The link provided by the agent consists of a mailto link which will open the user's preferred Email Service Provider. The link will include the targeted department's email, subject, and a summary of the discussion. This way, the user does not need to re-type the discussion they had with the agent.
+
+![human_escalation](images/human-escalation-2.png)
+
+***
+
+## Components of the AI Agent
 
 | Workflow | What it does | When it runs |
 | --- | --- | --- |
@@ -52,13 +56,13 @@ On the right of each screenshot is the agent's raw output. Every reply ends with
 
 The handbook chapters and the reference lists are kept in SharePoint, because that is where the team already works. n8n reads from there, so nobody has to learn a new tool to keep the assistant up to date.
 
-## 1. AI Tutor Handbook (main workflow)
+### 1. AI Tutor Handbook (main workflow)
 
 ![AI Tutor Handbook workflow](images/ai-tutor-handbook.jpg)
 
 This workflow has two separate parts.
 
-### Loading the handbook (bottom row)
+#### Loading the handbook (bottom row)
 
 1. **When clicking 'Execute workflow'**: started by hand, since the handbook only changes twice a year.
 2. **HTTP Request**: calls the Microsoft Graph API to list the chapter files in the SharePoint folder.
@@ -68,7 +72,7 @@ This workflow has two separate parts.
 
 Only Word documents are loaded. Each chapter is its own file, so every chunk keeps the chapter name as its source. That is what makes the citations possible.
 
-### Answering a message (top row)
+#### Answering a message (top row)
 
 1. **When chat message received**: the chat trigger.
 2. **Read Memory** and **Build History**: fetch earlier messages from this session and format them as a short conversation history.
@@ -82,7 +86,7 @@ Only Word documents are loaded. Each chapter is its own file, so every chunk kee
 
 If the agent fails (for example, a timeout), the error branch sends a polite message (**Friendly Error Reply**) instead of leaving the user waiting with no answer.
 
-## 2. SharePoint to Data Tables Sync
+### 2. SharePoint to Data Tables Sync
 
 ![SharePoint to Data Tables Sync workflow](images/sharepoint-sync.jpg)
 
@@ -99,7 +103,7 @@ Both are maintained in Excel. This workflow copies them into n8n data tables, wh
 
 The rule for maintainers is simple: edit the Excel file, then run this workflow. Rows are never typed into the data tables directly.
 
-## 3. Reference Lookup (sub-workflow)
+### 3. Reference Lookup
 
 ![Reference Lookup sub-workflow](images/reference-lookup.jpg)
 
